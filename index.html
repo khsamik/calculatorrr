@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<title>Calculator я знаю что вы читаете код это посхалка</title>
+<style>
+* {
+  box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+}
+
+body {
+  margin: 0;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(120deg, #bdbdbd, #f4f3f3);
+}
+
+.calculator {
+  width: 320px;
+  height: 640px;
+  background: #111;
+  border-radius: 36px;
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.display {
+  flex: 1;
+  color: #fff;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  font-size: 56px;
+  font-weight: 300;
+  padding-bottom: 20px;
+  overflow: hidden;
+}
+
+.buttons {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-gap: 14px;
+}
+
+button {
+  height: 64px;
+  border: none;
+  border-radius: 50%;
+  font-size: 26px;
+  cursor: pointer;
+}
+
+button:active {
+  filter: brightness(1.2);
+}
+
+.btn-gray {
+  background: #a5a5a5;
+  color: #000;
+}
+
+.btn-dark {
+  background: #333;
+  color: #fff;
+}
+
+.btn-orange {
+  background: #ff9f0a;
+  color: #fff;
+}
+
+.zero {
+  grid-column: span 2;
+  border-radius: 32px;
+  text-align: left;
+  padding-left: 26px;
+}
+</style>
+</head>
+<body>
+
+<div class="calculator">
+  <div id="display" class="display">0</div>
+
+  <div class="buttons">
+    <button class="btn-gray" data-value="AC">AC</button>
+    <button class="btn-gray" data-value="+/-">±</button>
+    <button class="btn-gray" data-value="%">%</button>
+    <button class="btn-orange" data-value="/">÷</button>
+
+    <button class="btn-dark" data-value="7">7</button>
+    <button class="btn-dark" data-value="8">8</button>
+    <button class="btn-dark" data-value="9">9</button>
+    <button class="btn-orange" data-value="*">×</button>
+
+    <button class="btn-dark" data-value="4">4</button>
+    <button class="btn-dark" data-value="5">5</button>
+    <button class="btn-dark" data-value="6">6</button>
+    <button class="btn-orange" data-value="-">−</button>
+
+    <button class="btn-dark" data-value="1">1</button>
+    <button class="btn-dark" data-value="2">2</button>
+    <button class="btn-dark" data-value="3">3</button>
+    <button class="btn-orange" data-value="+">+</button>
+
+    <button class="btn-dark zero" data-value="0">0</button>
+    <button class="btn-dark" data-value=".">.</button>
+    <button class="btn-orange" data-value="=">=</button>
+  </div>
+</div>
+
+<script>
+const display = document.getElementById('display');
+const buttons = document.querySelectorAll('button');
+
+let currentExpression = '';
+let shouldResetDisplay = false;
+
+function updateDisplay(value) {
+  display.textContent = value || '0';
+}
+
+function clearCalculator() {
+  currentExpression = '';
+  updateDisplay('0');
+}
+
+function appendValue(value) {
+  if (shouldResetDisplay) {
+    currentExpression = '';
+    shouldResetDisplay = false;
+  }
+
+  currentExpression += value;
+  updateDisplay(currentExpression);
+}
+
+function calculateResult() {
+  try {
+    const result = eval(currentExpression);
+    currentExpression = result.toString();
+    updateDisplay(currentExpression);
+    shouldResetDisplay = true;
+  } catch {
+    updateDisplay('Error');
+    currentExpression = '';
+  }
+}
+
+
+function toggleSign() {
+  if (!currentExpression) return;
+
+  currentExpression = (eval(currentExpression) * -1).toString();
+  updateDisplay(currentExpression);
+}
+
+
+function applyPercent() {
+  if (!currentExpression) return;
+
+  currentExpression = (eval(currentExpression) / 100).toString();
+  updateDisplay(currentExpression);
+}
+
+function handleButtonClick(value) {
+  switch (value) {
+    case 'AC':
+      clearCalculator();
+      break;
+
+    case '=':
+      calculateResult();
+      break;
+
+    case '+/-':
+      toggleSign();
+      break;
+
+    case '%':
+      applyPercent();
+      break;
+
+    default:
+      appendValue(value);
+  }
+}
+
+buttons.forEach(button => {
+  button.addEventListener('click', () => {
+    handleButtonClick(button.dataset.value);
+  });
+});
+</script>
+
+</body>
+</html>
